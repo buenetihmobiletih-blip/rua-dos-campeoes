@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "jogo.html", "use": "@vercel/static" },
+    { "src": "manifest.json", "use": "@vercel/static" },
+    { "src": "icon.svg", "use": "@vercel/static" },
+    { "src": "sw.js", "use": "@vercel/static" },
+    { "src": "server.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/server.js" },
+    { "src": "/jogo.html", "dest": "/jogo.html" },
+    { "src": "/manifest.json", "dest": "/manifest.json" },
+    { "src": "/icon.svg", "dest": "/icon.svg" },
+    { "src": "/sw.js", "dest": "/sw.js" },
+    { "src": "/", "dest": "/jogo.html" }
+  ]
+}

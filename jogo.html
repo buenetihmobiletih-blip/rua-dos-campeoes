@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#17100c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Boxe">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>Luta de Boxe Clássica</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Impact, "Arial Black", system-ui, sans-serif;
+      background: #17100c;
+      color: #fff5df;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #07131f 0 35%, #31204b 35% 36%, #12091c 36% 100%);
+      touch-action: none;
+    }
+    main { width: min(100vw, 760px); padding: 8px; }
+    h1 {
+      margin: 2px 0 6px;
+      text-align: center;
+      font-size: clamp(18px, 5vw, 31px);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0 #7b1d18, -2px -2px 0 #31a7b8;
+    }
+    .frame {
+      overflow: hidden;
+      border: 3px solid #bc9a64;
+      border-radius: 10px;
+      background: #22130e;
+      box-shadow: 0 16px 50px #000b, inset 0 0 0 3px #3e291d;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 720 / 480;
+      image-rendering: pixelated;
+    }
+    .customizer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 18px;
+      overflow-y: auto;
+      font: 700 12px system-ui, sans-serif;
+      background: #100b09df;
+      backdrop-filter: blur(7px);
+    }
+    .customizer.open { display: flex; }
+    .skin-panel {
+      width: min(92vw, 420px);
+      max-height: calc(100dvh - 36px);
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+      overflow-y: auto;
+      border: 3px solid #bc9a64;
+      border-radius: 14px;
+      background: #261911;
+      box-shadow: 0 18px 50px #000b;
+    }
+    .skin-preview {
+      width: 160px;
+      height: 176px;
+      margin: 0 auto;
+      border: 2px solid #bc9a64;
+      border-radius: 12px;
+      background:
+        linear-gradient(#2f2018, #1a110d),
+        radial-gradient(circle at 50% 20%, #5b3b2a, #241610);
+      image-rendering: pixelated;
+    }
+    .skin-panel h2 {
+      margin: 0;
+      text-align: center;
+      color: #f1d69a;
+      font-size: 26px;
+      letter-spacing: 2px;
+    }
+    .skin-panel label {
+      display: grid;
+      gap: 2px;
+      align-items: center;
+      color: #d8c49a;
+    }
+    .customizer select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 20px 12px 10px;
+      border: 2px solid #bd9b66;
+      border-radius: 8px;
+      background: #342117;
+      color: #fff4dc;
+      font: 700 12px system-ui, sans-serif;
+      touch-action: manipulation;
+    }
+    .customizer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .customizer-actions button {
+      height: 52px;
+      font-size: 15px;
+    }
+    #open-customizer {
+      height: 42px;
+      width: 170px;
+      margin: 8px auto 0;
+      display: block;
+      font-size: 13px;
+    }
+    .controls {
+      height: 118px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mode-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: #080b19eF;
+      backdrop-filter: blur(6px);
+      font-family: system-ui, sans-serif;
+    }
+    .mode-menu.open { display: grid; }
+    .mode-panel {
+      width: min(94vw, 460px);
+      display: grid;
+      gap: 12px;
+      padding: clamp(18px, 5vw, 30px);
+      border: 3px solid #f2cb62;
+      border-radius: 16px;
+      background: linear-gradient(160deg, #292044, #121325 72%);
+      box-shadow: 0 0 35px #31a7b855, 0 20px 60px #000b;
+      text-align: center;
+    }
+    .mode-panel h2 {
+      margin: 0;
+      color: #f2cb62;
+      font: 900 clamp(24px, 7vw, 38px) Impact, system-ui, sans-serif;
+      letter-spacing: 2px;
+      text-shadow: 3px 3px #8f3548;
+    }
+    .mode-panel p { margin: 0; color: #d7d9ee; font-size: 14px; }
+    .mode-choice {
+      min-height: 66px;
+      padding: 8px 14px;
+      display: grid;
+      gap: 2px;
+      border-color: #5bc2cf;
+      text-align: left;
+      font-size: 18px;
+    }
+    .mode-choice small { color: #d4cba9; font-size: 12px; font-weight: 600; }
+    .menu-settings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      font: 700 13px system-ui, sans-serif;
+    }
+    .menu-settings label {
+      display: grid;
+      gap: 5px;
+      color: #f2cb62;
+    }
+    .menu-settings select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px;
+      border: 2px solid #5bc2cf;
+      border-radius: 8px;
+      background: #17172d;
+      color: #fff4dc;
+      font: 700 13px system-ui, sans-serif;
+    }
+    .menu-settings button {
+      min-height: 44px;
+      grid-column: 1 / -1;
+      font-size: 13px;
+    }
+    .mode-notice {
+      min-height: 0;
+      color: #ffda84 !important;
+      font-size: 13px !important;
+    }
+    .mode-notice:empty { display: none; }
+    .online-wait {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: #080b19eF;
+      font-family: system-ui, sans-serif;
+    }
+    .online-wait.open { display: grid; }
+    .online-card {
+      width: min(92vw, 400px);
+      display: grid;
+      gap: 14px;
+      padding: 24px;
+      border: 3px solid #5bc2cf;
+      border-radius: 14px;
+      background: #17172d;
+      text-align: center;
+      box-shadow: 0 0 30px #31a7b855;
+    }
+    .online-card h2 { margin: 0; color: #f2cb62; font: 900 28px Impact, system-ui, sans-serif; }
+    .online-card p { margin: 0; color: #e4e6f4; }
+    .online-card button { min-height: 48px; }
+    .movement, .punches {
+      height: 112px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 52px);
+      gap: 6px;
+    }
+    .movement { grid-column: 1 / 3; max-width: 340px; }
+    .punches { grid-column: 3; min-width: 128px; }
+    button {
+      border: 2px solid #bd9b66;
+      border-radius: 12px;
+      background: linear-gradient(#55372a, #342117);
+      color: #fff4dc;
+      font: 900 17px system-ui, sans-serif;
+      box-shadow: 0 5px 0 #190e09;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    button:active, button.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #190e09;
+      background: linear-gradient(#79513b, #4a3024);
+    }
+    [data-dir="left"] { grid-column: 1; grid-row: 2; }
+    [data-dir="right"] { grid-column: 3; grid-row: 2; }
+    [data-dir="block"] { grid-column: 2; grid-row: 2; }
+    [data-punch="left"] { grid-column: 1; grid-row: 1 / 3; }
+    [data-punch="right"] { grid-column: 2 / 4; grid-row: 1 / 3; }
+    .rotate-device {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: #080b19;
+      color: #fff4dc;
+      text-align: center;
+      font: 900 22px system-ui, sans-serif;
+    }
+    .rotate-device span {
+      display: block;
+      color: #f2cb62;
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    @media (orientation: landscape) and (max-height: 600px) {
+      body { overflow: hidden; }
+      main {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        padding: 4px;
+      }
+      h1 { display: none; }
+      #open-customizer { display: none; }
+      .frame {
+        position: absolute;
+        left: 140px;
+        right: 140px;
+        top: 4px;
+        bottom: 4px;
+        border-width: 2px;
+      }
+      .frame canvas {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        object-fit: contain;
+      }
+      .controls {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        margin: 0;
+        z-index: 10;
+        pointer-events: none;
+      }
+      .movement,
+      .punches {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 128px;
+        height: 112px;
+        pointer-events: auto;
+      }
+      .movement { left: 6px; }
+      .punches { right: 6px; }
+      .mode-panel {
+        width: min(72vw, 560px);
+        max-height: calc(100vh - 16px);
+        grid-template-columns: 1fr 1fr 1fr;
+        overflow: auto;
+      }
+      .mode-panel h2,
+      .mode-panel p,
+      .mode-notice,
+      .menu-settings {
+        grid-column: 1 / 4;
+      }
+      .mode-choice { min-height: 72px; }
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      body {
+        align-items: start;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 4px 0;
+      }
+      main {
+        width: 100vw;
+        min-height: 100vh;
+        padding: 4px 6px;
+      }
+      h1 {
+        display: block;
+        font-size: clamp(15px, 5vw, 22px);
+        margin: 2px 0 4px;
+      }
+      .frame {
+        width: 100%;
+        border-width: 2px;
+      }
+      .frame canvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 720 / 480;
+      }
+      .controls {
+        height: 112px;
+        margin-top: 6px;
+      }
+      .movement,
+      .punches {
+        height: 104px;
+      }
+      #open-customizer {
+        height: 38px;
+        margin: 5px auto 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>RUA DOS CAMPEÕES</h1>
+    <div class="frame"><canvas id="game" width="720" height="480" aria-label="Jogo de boxe em pixel art"></canvas></div>
+    <button id="open-customizer" type="button">PERSONALIZAR SKIN</button>
+    <div class="customizer" id="skin-menu" aria-label="Menu de personalização da skin">
+      <div class="skin-panel">
+        <h2>PERSONALIZAR SKIN</h2>
+        <canvas id="skin-preview" class="skin-preview" width="160" height="176" aria-label="Prévia do lutador"></canvas>
+        <label>Uniforme
+          <select id="kit" aria-label="Escolher uniforme">
+            <option value="blue">Azul vintage</option>
+            <option value="red">Vermelho clássico</option>
+            <option value="green">Verde esmeralda</option>
+            <option value="gold">Dourado campeão</option>
+          </select>
+        </label>
+        <label>Rosto
+          <select id="face" aria-label="Escolher rosto">
+            <option value="clean">Sem barba</option>
+            <option value="mustache">Bigode</option>
+            <option value="beard">Barba</option>
+            <option value="scar">Cicatriz</option>
+          </select>
+        </label>
+        <label>Pele
+          <select id="tone" aria-label="Escolher tom de pele">
+            <option value="light">Claro</option>
+            <option value="tan">Moreno</option>
+            <option value="deep">Escuro</option>
+          </select>
+        </label>
+        <label>Cabelo
+          <select id="hair" aria-label="Escolher penteado">
+            <option value="headband">Faixa clássica</option>
+            <option value="spikes">Espetado</option>
+            <option value="short">Curto</option>
+            <option value="mohawk">Moicano</option>
+          </select>
+        </label>
+        <label>Cor do cabelo
+          <select id="hair-color" aria-label="Escolher cor do cabelo">
+            <option value="dark">Preto</option>
+            <option value="brown">Castanho</option>
+            <option value="blond">Loiro</option>
+            <option value="red">Ruivo</option>
+          </select>
+        </label>
+        <div class="customizer-actions">
+          <button id="reset-skin" type="button">PADRÃO</button>
+          <button id="close-customizer" type="button">SALVAR</button>
+        </div>
+      </div>
+    </div>
+    <div class="controls" aria-label="Controles">
+      <div class="movement">
+        <button data-dir="left" aria-label="Mover para esquerda">◀</button>
+        <button data-dir="block" aria-label="Defender">DEF</button>
+        <button data-dir="right" aria-label="Mover para direita">▶</button>
+      </div>
+      <div class="punches">
+        <button data-punch="left" aria-label="Soco direto esquerdo">DIREITO</button>
+        <button data-punch="right" aria-label="Gancho direito">GANCHO</button>
+      </div>
+    </div>
+    <div class="mode-menu open" id="mode-menu" aria-label="Escolher modo de jogo">
+      <section class="mode-panel">
+        <h2>ESCOLHA O MODO</h2>
+        <p>Entre no ringue e prove que você é o campeão.</p>
+        <div class="menu-settings">
+          <label>Mapa
+            <select id="map-select" aria-label="Escolher mapa">
+              <option value="neon">Cidade neon</option>
+              <option value="dojo">Dojo clássico</option>
+              <option value="temple">Templo antigo</option>
+              <option value="rooftop">Telhado ao luar</option>
+            </select>
+          </label>
+          <button type="button" id="menu-customize">PERSONALIZAR LUTADOR</button>
+        </div>
+        <button class="mode-choice" type="button" data-mode="1v1">
+          1 VS 1 <small>Duelo clássico contra o computador</small>
+        </button>
+        <button class="mode-choice" type="button" data-mode="survival">
+          SOBREVIVÊNCIA <small>Enfrente o máximo de oponentes que conseguir</small>
+        </button>
+        <button class="mode-choice" type="button" id="online-2v2">
+          2 VS 2 ONLINE <small>Jogue em dupla com outra pessoa pela internet</small>
+        </button>
+        <p class="mode-notice" id="mode-notice" role="status"></p>
+      </section>
+    </div>
+    <div class="online-wait" id="online-wait" aria-label="Procurando partida online">
+      <section class="online-card">
+        <h2>2 VS 2 ONLINE</h2>
+        <p id="online-status">Conectando ao servidor…</p>
+        <p id="online-room"></p>
+        <button id="cancel-online" type="button">CANCELAR</button>
+      </section>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.querySelector("#game");
+      const output = canvas.getContext("2d");
+      const pixelCanvas = document.createElement("canvas");
+      pixelCanvas.width = 720;
+      pixelCanvas.height = 480;
+      const ctx = pixelCanvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      output.imageSmoothingEnabled = false;
+      const W = canvas.width;
+      const H = canvas.height;
+      const keys = new Set();
+      const held = new Set();
+      const kitSelect = document.querySelector("#kit");
+      const faceSelect = document.querySelector("#face");
+      const toneSelect = document.querySelector("#tone");
+      const hairSelect = document.querySelector("#hair");
+      const hairColorSelect = document.querySelector("#hair-color");
+      const mapSelect = document.querySelector("#map-select");
+      const skinMenu = document.querySelector("#skin-menu");
+      const modeMenu = document.querySelector("#mode-menu");
+      const modeNotice = document.querySelector("#mode-notice");
+      const onlineWait = document.querySelector("#online-wait");
+      const onlineStatus = document.querySelector("#online-status");
+      const onlineRoom = document.querySelector("#online-room");
+      const kits = {
+        blue: { shirt: "#397ba1", shorts: "#243e68", gloves: "#b52d29" },
+        red: { shirt: "#bd4235", shorts: "#772b28", gloves: "#d8aa55" },
+        green: { shirt: "#3d8864", shorts: "#265842", gloves: "#c33a30" },
+        gold: { shirt: "#d2a33d", shorts: "#775322", gloves: "#4b2520" }
+      };
+      const skinTones = {
+        light: { base: "#edbd91", shadow: "#c98762" },
+        tan: { base: "#bd8059", shadow: "#895237" },
+        deep: { base: "#855238", shadow: "#593423" }
+      };
+      const hairColors = {
+        dark: "#17131b",
+        brown: "#593525",
+        blond: "#e7bb55",
+        red: "#ad4932"
+      };
+      const maps = {
+        neon: {
+          sky: ["#182a63", "#7b2c68", "#ef7f54"],
+          building: "#15172b", windows: "#eabf68",
+          signFrame: "#5a3158", sign: "#f4cd70", signText: "ARCADE",
+          ground: "#d6a76a", groundEdge: "#9a5d45", groundLines: "#b87d54"
+        },
+        dojo: {
+          sky: ["#243b58", "#536b76", "#d49a62"],
+          building: "#33251f", windows: "#f4d28a",
+          signFrame: "#60402a", sign: "#e2b95c", signText: "DOJO",
+          ground: "#c1a477", groundEdge: "#735640", groundLines: "#92734d"
+        },
+        temple: {
+          sky: ["#242449", "#69465f", "#d98a68"],
+          building: "#2c242f", windows: "#ffcf76",
+          signFrame: "#784b3c", sign: "#e8c66c", signText: "TEMPLO",
+          ground: "#a98b71", groundEdge: "#59463d", groundLines: "#7a6252"
+        },
+        rooftop: {
+          sky: ["#101b43", "#323e79", "#9a5b74"],
+          building: "#11172b", windows: "#63d9e3",
+          signFrame: "#293969", sign: "#53c8d7", signText: "NIGHT",
+          ground: "#60627c", groundEdge: "#32344d", groundLines: "#454762"
+        }
+      };
+      const previewCanvas = document.querySelector("#skin-preview");
+      const previewCtx = previewCanvas.getContext("2d");
+      previewCtx.imageSmoothingEnabled = false;
+      let state = "menu";
+      let currentMode = "1v1";
+      let survivalScore = 0;
+      let introTime = 0;
+      let round = 1;
+      let roundTime = 60;
+      let lastTime = 0;
+      let bellFlash = 0;
+      let cpuDecision = 0;
+      let shake = 0;
+      let player;
+      let cpu;
+      let selectedMap = localStorage.getItem("boxe-map") || "neon";
+      let returnToModeMenu = false;
+      let onlineRoomId = null;
+      let onlinePlayerId = null;
+      let onlineSlot = -1;
+      let onlineFighters = [];
+      let onlineWinner = null;
+      let onlinePunchPending = null;
+      let onlineLoop = null;
+      let onlinePollBusy = false;
+      let onlineInputBusy = false;
+      let leavingOnline = false;
+
+      function boxer(x, side, color, appearance = {}) {
+        return {
+          x, baseX: x, y: 355, side, color,
+          shorts: appearance.shorts || "#2b2526",
+          gloves: appearance.gloves || "#b52d29",
+          skin: appearance.skin || skinTones.light,
+          face: appearance.face || "clean",
+          fighterStyle: appearance.fighterStyle || (side > 0 ? "headband" : "spikes"),
+          hairStyle: appearance.hairStyle || "short",
+          hairColor: appearance.hairColor || hairColors.dark,
+          health: 100, stamina: 100,
+          punch: null, punchTime: 0,
+          blocking: false, hitTime: 0,
+          knockTime: 0, wins: 0
+        };
+      }
+
+      function drawSkinPreview() {
+        previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+        previewCtx.imageSmoothingEnabled = false;
+        previewCtx.fillStyle = "#17100c";
+        previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+        const kit = kits[kitSelect.value];
+        const skin = skinTones[toneSelect.value];
+        const face = faceSelect.value;
+        const hairColor = hairColors[hairColorSelect.value];
+
+        previewCtx.fillStyle = "#0007";
+        previewCtx.fillRect(38, 150, 84, 8);
+        previewCtx.fillStyle = "#35241a";
+        previewCtx.fillRect(0, 158, 160, 18);
+
+        previewCtx.fillStyle = "#5d3525";
+        previewCtx.fillRect(62, 112, 16, 40);
+        previewCtx.fillRect(82, 112, 16, 40);
+        previewCtx.fillStyle = "#272026";
+        previewCtx.fillRect(58, 148, 24, 10);
+        previewCtx.fillRect(78, 148, 24, 10);
+
+        previewCtx.fillStyle = kit.shirt;
+        previewCtx.fillRect(42, 64, 76, 64);
+        previewCtx.fillRect(34, 72, 92, 40);
+        previewCtx.fillRect(50, 56, 60, 16);
+
+        previewCtx.fillStyle = kit.shorts;
+        previewCtx.fillRect(42, 112, 76, 24);
+        previewCtx.fillRect(50, 128, 24, 16);
+        previewCtx.fillRect(86, 128, 24, 16);
+
+        previewCtx.fillStyle = skin.base;
+        previewCtx.fillRect(50, 24, 60, 48);
+        previewCtx.fillRect(42, 32, 76, 32);
+        previewCtx.fillStyle = skin.shadow;
+        previewCtx.fillRect(50, 44, 8, 8);
+        previewCtx.fillRect(102, 44, 8, 8);
+
+        previewCtx.fillStyle = hairColor;
+        if (hairSelect.value === "short") {
+          previewCtx.fillRect(42, 20, 76, 12);
+          previewCtx.fillRect(50, 12, 60, 8);
+        } else {
+          previewCtx.fillRect(42, 16, 76, 16);
+          previewCtx.fillRect(50, 8, 60, 12);
+        }
+        if (hairSelect.value === "headband") {
+          previewCtx.fillStyle = "#eee4c5";
+          previewCtx.fillRect(42, 28, 76, 8);
+          previewCtx.fillRect(108, 32, 22, 6);
+          previewCtx.fillRect(124, 38, 14, 6);
+        } else if (hairSelect.value === "spikes" || hairSelect.value === "mohawk") {
+          previewCtx.fillStyle = hairColor;
+          previewCtx.fillRect(48, 0, 18, 12);
+          previewCtx.fillRect(70, 0, 18, 10);
+          previewCtx.fillRect(92, 0, 18, 12);
+        }
+        previewCtx.fillStyle = "#201713";
+        previewCtx.fillRect(56, 36, 12, 6);
+        previewCtx.fillRect(92, 36, 12, 6);
+        previewCtx.fillStyle = "#fff1d8";
+        previewCtx.fillRect(58, 38, 8, 8);
+        previewCtx.fillRect(94, 38, 8, 8);
+        previewCtx.fillStyle = "#251714";
+        previewCtx.fillRect(62, 40, 4, 4);
+        previewCtx.fillRect(98, 40, 4, 4);
+
+        previewCtx.fillStyle = "#713b35";
+        previewCtx.fillRect(76, 54, 8, 8);
+        previewCtx.fillRect(68, 64, 24, 6);
+        if (face === "mustache") {
+          previewCtx.fillStyle = "#39251e";
+          previewCtx.fillRect(64, 58, 32, 8);
+        } else if (face === "beard") {
+          previewCtx.fillStyle = "#39251e";
+          previewCtx.fillRect(58, 62, 44, 16);
+        } else if (face === "scar") {
+          previewCtx.fillStyle = "#8b3933";
+          previewCtx.fillRect(100, 22, 6, 6);
+          previewCtx.fillRect(96, 28, 6, 6);
+          previewCtx.fillRect(92, 34, 6, 6);
+        }
+
+        previewCtx.fillStyle = "#2b2526";
+        previewCtx.fillRect(24, 68, 18, 48);
+        previewCtx.fillRect(118, 68, 18, 48);
+        previewCtx.fillStyle = kit.gloves;
+        previewCtx.fillRect(16, 108, 28, 28);
+        previewCtx.fillRect(116, 108, 28, 28);
+      }
+
+      function resetMatch() {
+        const kit = kits[kitSelect.value];
+        player = boxer(230, 1, kit.shirt, {
+          shorts: kit.shorts,
+          gloves: kit.gloves,
+          skin: skinTones[toneSelect.value],
+          face: faceSelect.value,
+          hairStyle: hairSelect.value,
+          hairColor: hairColors[hairColorSelect.value]
+        });
+        cpu = boxer(490, -1, "#ef5b43", {
+          shorts: "#34221b",
+          gloves: "#b52d29",
+          skin: skinTones.tan,
+          face: "mustache",
+          fighterStyle: "spikes",
+          hairStyle: "spikes",
+          hairColor: hairColors.red
+        });
+        round = 1;
+        roundTime = 60;
+        state = "intro";
+        introTime = 2;
+        bellFlash = 1;
+        shake = 0;
+      }
+
+      function startMode(mode) {
+        currentMode = mode;
+        survivalScore = 0;
+        modeNotice.textContent = "";
+        modeMenu.classList.remove("open");
+        resetMatch();
+      }
+
+      function stopOnlineLoop() {
+        if (onlineLoop) clearInterval(onlineLoop);
+        onlineLoop = null;
+        onlinePollBusy = false;
+      }
+
+      async function postOnline(path, body) {
+        const response = await fetch(path, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Falha na conexão com a sala.");
+        return result;
+      }
+
+      async function pollOnlineState() {
+        if (!onlineRoomId || !onlinePlayerId || onlinePollBusy) return;
+        onlinePollBusy = true;
+        try {
+          const query = new URLSearchParams({ roomId: onlineRoomId, playerId: onlinePlayerId });
+          const response = await fetch(`/api/state?${query}`, { cache: "no-store" });
+          const snapshot = await response.json();
+          if (!response.ok) throw new Error(snapshot.error || "Não foi possível consultar a sala.");
+          onlineSlot = snapshot.slot;
+          if (maps[snapshot.map]) {
+            selectedMap = snapshot.map;
+            mapSelect.value = selectedMap;
+          }
+          onlineRoom.textContent = `Sala ${snapshot.code}`;
+
+          if (snapshot.status === "waiting") {
+            onlineStatus.textContent = `Aguardando jogadores: ${snapshot.count}/4. Os quatro jogadores precisam acessar o mesmo servidor público.`;
+          } else if (snapshot.status === "playing") {
+            onlineFighters = snapshot.fighters.map((fighter) => ({
+              ...boxer(fighter.x, fighter.side, fighter.color, fighter),
+              ...fighter
+            }));
+            onlineWinner = null;
+            player = onlineFighters[onlineSlot];
+            cpu = onlineFighters.find((fighter) => fighter.team !== player.team) || cpu;
+            roundTime = snapshot.timeLeft;
+            onlineStatus.textContent = "Partida em andamento";
+            onlineWait.classList.remove("open");
+            state = "fight";
+          } else if (snapshot.status === "ended") {
+            onlineWinner = snapshot.winner;
+            onlineFighters = snapshot.fighters.map((fighter) => ({
+              ...boxer(fighter.x, fighter.side, fighter.color, fighter),
+              ...fighter
+            }));
+            if (onlineFighters[onlineSlot]) player = onlineFighters[onlineSlot];
+            state = "ended";
+            onlineWait.classList.remove("open");
+          }
+        } catch (error) {
+          onlineStatus.textContent = `Conexão perdida: ${error.message}`;
+        } finally {
+          onlinePollBusy = false;
+        }
+      }
+
+      async function sendOnlineInput() {
+        if (!onlineRoomId || !onlinePlayerId || state !== "fight" || onlineInputBusy) return;
+        onlineInputBusy = true;
+        const input = {
+          left: keys.has("arrowleft") || keys.has("a") || held.has("left"),
+          right: keys.has("arrowright") || keys.has("d") || held.has("right"),
+          block: keys.has("arrowdown") || keys.has("s") || held.has("block"),
+          jab: onlinePunchPending === "jab" || keys.has("j") || keys.has("z"),
+          hook: onlinePunchPending === "hook" || keys.has("k") || keys.has("x")
+        };
+        onlinePunchPending = null;
+        try {
+          await postOnline("/api/input", {
+            roomId: onlineRoomId,
+            playerId: onlinePlayerId,
+            input
+          });
+        } catch (error) {
+          onlineStatus.textContent = `Falha ao enviar os controles: ${error.message}`;
+        } finally {
+          onlineInputBusy = false;
+        }
+      }
+
+      async function startOnlineMatch() {
+        startMode("2v2Online");
+        state = "onlineWait";
+        onlineStatus.textContent = "Conectando ao servidor de partidas…";
+        onlineRoom.textContent = "";
+        onlineWait.classList.add("open");
+        onlineFighters = [];
+        onlineWinner = null;
+        onlinePunchPending = null;
+        try {
+          const result = await postOnline("/api/join", {
+            name: "Lutador",
+            appearance: {
+              kit: kitSelect.value,
+              face: faceSelect.value,
+              tone: toneSelect.value,
+              hair: hairSelect.value,
+              hairColor: hairColorSelect.value
+            },
+            map: selectedMap
+          });
+          onlineRoomId = result.roomId;
+          onlinePlayerId = result.playerId;
+          onlineSlot = result.slot;
+          onlineRoom.textContent = `Sala ${result.code}`;
+          onlineStatus.textContent = `Aguardando jogadores: ${result.count}/4. Os quatro jogadores precisam acessar o mesmo servidor público.`;
+          stopOnlineLoop();
+          onlineLoop = setInterval(() => {
+            pollOnlineState();
+            sendOnlineInput();
+          }, 100);
+          pollOnlineState();
+        } catch (error) {
+          onlineStatus.textContent = `Não foi possível entrar: ${error.message}`;
+        }
+      }
+
+      async function leaveOnline() {
+        if (leavingOnline) return;
+        leavingOnline = true;
+        stopOnlineLoop();
+        if (onlineRoomId && onlinePlayerId) {
+          try {
+            await postOnline("/api/leave", { roomId: onlineRoomId, playerId: onlinePlayerId });
+          } catch (error) {
+            onlineStatus.textContent = `Falha ao sair da sala: ${error.message}`;
+          }
+        }
+        onlineRoomId = null;
+        onlinePlayerId = null;
+        onlineSlot = -1;
+        onlineFighters = [];
+        onlineWinner = null;
+        onlineWait.classList.remove("open");
+        state = "menu";
+        modeMenu.classList.add("open");
+        leavingOnline = false;
+      }
+
+      function startNextRound() {
+        if (currentMode === "survival") {
+          player.health = Math.min(100, player.health + 30);
+          cpu = boxer(490, -1, "#ef5b43", {
+            shorts: "#34221b",
+            gloves: "#b52d29",
+            skin: skinTones.tan,
+            face: "mustache",
+            fighterStyle: "spikes",
+            hairStyle: "spikes",
+            hairColor: hairColors.red
+          });
+        } else {
+          player.health = Math.max(player.health, 100);
+          cpu.health = Math.max(cpu.health, 100);
+        }
+        player.stamina = 100;
+        cpu.stamina = 100;
+        player.knockTime = 0;
+        player.x = 230;
+        cpu.x = 490;
+        player.punch = cpu.punch = null;
+        round++;
+        roundTime = 60;
+        state = "intro";
+        introTime = 2;
+        bellFlash = 1;
+      }
+
+      function punch(boxer, kind) {
+        if (currentMode === "2v2Online") {
+          if (state === "fight") onlinePunchPending = kind;
+          return;
+        }
+        if (state !== "fight" || boxer.punch || boxer.stamina < 18 || boxer.knockTime > 0) return;
+        boxer.punch = kind;
+        boxer.punchTime = kind === "hook" ? .42 : .34;
+        boxer.stamina = Math.max(0, boxer.stamina - (kind === "hook" ? 20 : 14));
+        boxer.blocking = false;
+      }
+
+      function oppositeDirection(target, attacker) {
+        return target.x < attacker.x ? -1 : 1;
+      }
+
+      function tryHit(attacker, target) {
+        if (!attacker.punch || attacker.punchTime > (attacker.punch === "hook" ? .24 : .19)) return;
+        const reach = attacker.punch === "hook" ? 150 : 138;
+        if (Math.abs(attacker.x - target.x) > reach) return;
+        const faceDirection = oppositeDirection(target, attacker);
+        if (faceDirection !== attacker.side) return;
+
+        const damage = attacker.punch === "hook" ? 13 : 9;
+        const blocked = target.blocking;
+        const actual = blocked ? damage * .28 : damage;
+        target.health = Math.max(0, target.health - actual);
+        target.hitTime = blocked ? .12 : .28;
+        target.punch = null;
+        if (!blocked) shake = .18;
+        if (target.health <= 0) target.knockTime = 2.4;
+        attacker.punch = null;
+      }
+
+      function update(dt) {
+        bellFlash = Math.max(0, bellFlash - dt);
+        shake = Math.max(0, shake - dt);
+        if (state === "menu" || state === "onlineWait") return;
+        if (state === "intro") {
+          introTime -= dt;
+          if (introTime <= 0) state = "fight";
+          return;
+        }
+        if (state === "knock") {
+          player.knockTime = Math.max(0, player.knockTime - dt);
+          cpu.knockTime = Math.max(0, cpu.knockTime - dt);
+          if (player.knockTime <= 0 && cpu.knockTime <= 0) {
+            if (player.health === 0 || cpu.health === 0) endByKnockout();
+          }
+          return;
+        }
+        if (state === "round") {
+          introTime -= dt;
+          if (introTime <= 0) {
+            if (currentMode === "survival") startNextRound();
+            else if (round >= 3) endMatch();
+            else startNextRound();
+          }
+          return;
+        }
+        if (state === "ended") {
+          if ((keys.has("enter") || keys.has(" ")) && currentMode === "2v2Online") leaveOnline();
+          else if (keys.has("enter") || keys.has(" ")) resetMatch();
+          return;
+        }
+
+        if (currentMode === "2v2Online") {
+          if (keys.has("j") || keys.has("z")) onlinePunchPending = "jab";
+          if (keys.has("k") || keys.has("x")) onlinePunchPending = "hook";
+          return;
+        }
+
+        roundTime -= dt;
+        if (roundTime <= 0) {
+          finishRound();
+          return;
+        }
+
+        const moveLeft = keys.has("arrowleft") || keys.has("a") || held.has("left");
+        const moveRight = keys.has("arrowright") || keys.has("d") || held.has("right");
+        const move = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+        player.blocking = keys.has("arrowdown") || keys.has("s") || held.has("block");
+        if (move && !player.blocking) {
+          player.x += move * 170 * dt;
+        }
+        player.x = Math.max(92, Math.min(365, player.x));
+
+        if (!player.punch) {
+          if (keys.has("j") || keys.has("z")) punch(player, "jab");
+          if (keys.has("k") || keys.has("x")) punch(player, "hook");
+        }
+
+        cpu.blocking = false;
+        cpuDecision -= dt;
+        if (cpuDecision <= 0) {
+          const distance = cpu.x - player.x;
+          const action = Math.random();
+          if (distance > 125) {
+            cpu.x -= 95 * dt * 2;
+          } else if (action < .32) {
+            cpu.blocking = true;
+          } else if (action < .62) {
+            punch(cpu, "jab");
+          } else {
+            punch(cpu, "hook");
+          }
+          cpuDecision = .22 + Math.random() * .42;
+        }
+        cpu.x = Math.max(355, Math.min(628, cpu.x));
+
+        for (const boxer of [player, cpu]) {
+          boxer.hitTime = Math.max(0, boxer.hitTime - dt);
+          boxer.stamina = Math.min(100, boxer.stamina + 18 * dt);
+          if (boxer.punch) {
+            boxer.punchTime -= dt;
+            if (boxer.punchTime <= 0) boxer.punch = null;
+          }
+        }
+        tryHit(player, cpu);
+        tryHit(cpu, player);
+
+        if (player.health <= 0 || cpu.health <= 0) {
+          state = "knock";
+          player.knockTime = player.health <= 0 ? 2.4 : 0;
+          cpu.knockTime = cpu.health <= 0 ? 2.4 : 0;
+        }
+      }
+
+      function endByKnockout() {
+        if (currentMode === "survival") {
+          if (player.health <= 0) {
+            endMatch();
+            return;
+          }
+          survivalScore++;
+          player.wins = survivalScore;
+          state = "round";
+          introTime = 2.5;
+          return;
+        }
+        if (player.health <= 0) cpu.wins++; else player.wins++;
+        state = "round";
+        introTime = 3;
+      }
+
+      function finishRound() {
+        if (currentMode === "survival") {
+          if (player.health <= 0) {
+            endMatch();
+            return;
+          }
+          survivalScore++;
+          player.wins = survivalScore;
+          state = "round";
+          introTime = 2.5;
+          return;
+        }
+        if (player.health >= cpu.health) player.wins++; else cpu.wins++;
+        state = "round";
+        introTime = 3;
+      }
+
+      function endMatch() {
+        state = "ended";
+      }
+
+      function drawBackdrop() {
+        const map = maps[selectedMap] || maps.neon;
+        ctx.fillStyle = map.sky[0];
+        ctx.fillRect(0, 0, W, H);
+
+        const sky = ctx.createLinearGradient(0, 58, 0, 290);
+        sky.addColorStop(0, map.sky[0]);
+        sky.addColorStop(.55, map.sky[1]);
+        sky.addColorStop(1, map.sky[2]);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 58, W, 232);
+
+        ctx.fillStyle = map.building;
+        ctx.fillRect(0, 92, 82, 180);
+        ctx.fillRect(638, 82, 82, 190);
+        ctx.fillRect(92, 118, 58, 154);
+        ctx.fillRect(570, 105, 58, 167);
+        ctx.fillStyle = map.signFrame;
+        ctx.fillRect(15, 112, 52, 128);
+        ctx.fillRect(653, 104, 52, 136);
+
+        ctx.fillStyle = map.windows;
+        for (let y = 124; y < 220; y += 26) {
+          ctx.fillRect(24, y, 8, 10);
+          ctx.fillRect(48, y, 8, 10);
+          ctx.fillRect(662, y, 8, 10);
+          ctx.fillRect(686, y, 8, 10);
+        }
+
+        ctx.fillStyle = map.signFrame;
+        ctx.fillRect(150, 172, 420, 118);
+        ctx.fillStyle = map.windows;
+        ctx.fillRect(150, 172, 420, 12);
+        ctx.fillStyle = map.building;
+        ctx.fillRect(170, 184, 380, 106);
+        ctx.fillStyle = map.signFrame;
+        ctx.fillRect(196, 204, 328, 86);
+        ctx.fillStyle = map.signFrame;
+        ctx.fillRect(282, 214, 156, 54);
+        ctx.fillStyle = map.sign;
+        ctx.fillRect(292, 224, 136, 34);
+        ctx.fillStyle = map.building;
+        ctx.font = "900 20px Impact";
+        ctx.textAlign = "center";
+        ctx.fillText(map.signText, 360, 248);
+
+        ctx.fillStyle = map.ground;
+        ctx.fillRect(0, 290, W, 190);
+        ctx.fillStyle = map.groundEdge;
+        ctx.fillRect(0, 290, W, 16);
+        ctx.fillStyle = map.groundLines;
+        for (let x = -40; x < W + 80; x += 80) {
+          ctx.beginPath();
+          ctx.moveTo(360, 306);
+          ctx.lineTo(x, H);
+          ctx.lineTo(x + 32, H);
+          ctx.lineTo(360, 306);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = map.building;
+        ctx.fillRect(0, 272, W, 18);
+        ctx.fillStyle = map.sign;
+        ctx.fillRect(0, 272, 720, 4);
+        ctx.fillStyle = map.windows;
+        ctx.fillRect(0, 286, 720, 4);
+      }
+
+      function drawHealthBar(x, label, health, wins) {
+        ctx.fillStyle = "#07101e";
+        ctx.fillRect(x - 1, 22, 258, 27);
+        ctx.fillStyle = "#50364f";
+        ctx.fillRect(x, 24, 254, 23);
+        ctx.fillStyle = health > 30 ? "#39d8c5" : "#f05f45";
+        ctx.fillRect(x, 24, 254 * health / 100, 23);
+        ctx.strokeStyle = "#f6cf64";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, 24, 254, 23);
+        ctx.fillStyle = "#fff7df";
+        ctx.font = "900 16px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText(label, x, 17);
+        ctx.textAlign = "right";
+        ctx.fillText("★".repeat(wins), x + 254, 17);
+      }
+
+      function drawPixelSegment(x1, y1, x2, y2, thickness, color) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const length = Math.hypot(dx, dy);
+        ctx.save();
+        ctx.translate((x1 + x2) / 2, (y1 + y2) / 2);
+        ctx.rotate(Math.atan2(dy, dx));
+        ctx.fillStyle = color;
+        ctx.fillRect(-length / 2, -thickness / 2, length, thickness);
+        ctx.restore();
+      }
+
+      function drawFighter(boxer) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        const animationTime = performance.now();
+        const idleBob = boxer.punch || boxer.blocking ? 0 : Math.round(Math.sin(animationTime / 180 + boxer.x) * 2);
+        const walkCycle = Math.round(Math.sin(animationTime / 110 + boxer.x) * 5);
+        const hitLean = boxer.hitTime > 0 ? boxer.side * (9 + walkCycle * .15) : 0;
+        const punchKick = boxer.punch === "hook" ? 5 : boxer.punch === "jab" ? 3 : 0;
+        const x = boxer.x + hitLean;
+        const y = boxer.y + idleBob - (boxer.knockTime > 0 ? walkCycle : 0);
+        ctx.translate(x, y);
+        if (boxer.knockTime > 0) ctx.rotate(boxer.side * .7);
+        ctx.scale(boxer.side, 1);
+        const idleSway = boxer.blocking ? 1 : Math.sin(animationTime / 240 + boxer.x) * 3;
+        ctx.translate(idleSway, 0);
+        ctx.scale(.92, .92);
+
+        ctx.fillStyle = "#0008";
+        ctx.fillRect(-54, 76, 108, 10);
+
+        ctx.save();
+        ctx.scale(.68, 1);
+        const legBend = boxer.blocking
+          ? -3
+          : boxer.punch
+            ? punchKick
+            : Math.round(Math.sin(animationTime / 120 + boxer.x) * 4);
+        drawPixelSegment(-12, 42, -29 - legBend, 60, 15, "#5d3525");
+        drawPixelSegment(-29 - legBend, 60, -25, 72, 13, "#b8794e");
+        drawPixelSegment(12, 40, 28 + legBend, 57, 20, "#5d3525");
+        drawPixelSegment(28 + legBend, 57, 32, 70, 17, "#b8794e");
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-33 - legBend, 56, 8, 8);
+        ctx.fillRect(24 + legBend, 53, 9, 9);
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-30, 28, 8, 12);
+        ctx.fillRect(22, 24, 8, 14);
+        ctx.fillStyle = "#17141b";
+        ctx.fillRect(-37, 58, 29, 16);
+        ctx.fillRect(13, 58, 32, 16);
+
+        ctx.fillStyle = boxer.shorts;
+        ctx.fillRect(-27, 28, 60, 34);
+        ctx.fillRect(-24, 56, 22, 20);
+        ctx.fillRect(10, 56, 26, 20);
+        ctx.fillStyle = "#d7b24e";
+        ctx.fillRect(-28, 28, 62, 8);
+
+        ctx.fillStyle = "#281b21";
+        ctx.fillRect(-33, -40, 70, 70);
+        ctx.fillRect(-38, -28, 82, 42);
+        ctx.fillStyle = "#06070e";
+        ctx.fillRect(-42, -38, 8, 68);
+        ctx.fillRect(34, -38, 8, 68);
+        ctx.fillRect(-36, -44, 72, 8);
+        ctx.fillStyle = boxer.skin.base;
+        ctx.fillRect(-29, -36, 62, 62);
+        ctx.fillRect(-34, -26, 74, 36);
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-29, -8, 62, 12);
+        ctx.fillRect(-34, -26, 9, 30);
+        ctx.fillRect(31, -26, 9, 30);
+
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-24, -18, 5, 18);
+        ctx.fillRect(-14, -12, 5, 26);
+        ctx.fillRect(16, -18, 5, 18);
+        ctx.fillRect(26, -12, 5, 26);
+        ctx.fillStyle = "#ffffff28";
+        ctx.fillRect(-20, -28, 7, 14);
+        ctx.fillRect(12, -28, 7, 14);
+
+        // Offset chest and abdominal shading read as a side-facing torso.
+        ctx.fillStyle = "#ffffff30";
+        ctx.fillRect(-31, -32, 12, 12);
+        ctx.fillRect(25, -32, 12, 12);
+        ctx.fillRect(-12, -32, 22, 8);
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-20, -20, 24, 6);
+        ctx.fillRect(8, -20, 22, 6);
+        ctx.fillRect(4, -22, 10, 12);
+        ctx.fillRect(-10, -6, 14, 6);
+        ctx.fillRect(6, -6, 14, 6);
+        ctx.fillRect(-8, 4, 12, 6);
+        ctx.fillRect(8, 4, 12, 6);
+        ctx.fillRect(-4, 14, 10, 6);
+        ctx.fillStyle = "#ffffff35";
+        ctx.fillRect(-18, -16, 16, 5);
+        ctx.fillRect(10, -16, 15, 5);
+        ctx.fillRect(-6, -2, 7, 4);
+        ctx.fillRect(10, -2, 7, 4);
+        ctx.fillRect(-4, 8, 6, 4);
+
+        // Colored martial-arts shoulder straps keep the selected skin visible.
+        ctx.fillStyle = boxer.color;
+        ctx.fillRect(-38, -42, 20, 12);
+        ctx.fillRect(19, -42, 22, 12);
+        ctx.fillRect(-38, -34, 10, 18);
+        ctx.fillRect(31, -34, 10, 18);
+        ctx.fillStyle = "#f0e7b8";
+        ctx.fillRect(-36, -38, 7, 18);
+        ctx.fillRect(33, -38, 7, 18);
+        ctx.fillStyle = "#f2cb62";
+        ctx.fillRect(-6, 20, 12, 8);
+        ctx.restore();
+
+        ctx.save();
+        ctx.scale(.72, 1);
+        ctx.fillStyle = boxer.skin.base;
+        ctx.fillRect(-32, -84, 64, 52);
+        ctx.fillRect(-40, -74, 80, 34);
+        ctx.fillStyle = "#080912";
+        ctx.fillRect(-44, -82, 8, 48);
+        ctx.fillRect(-36, -106, 72, 8);
+        ctx.fillRect(36, -98, 8, 24);
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-32, -60, 64, 12);
+        ctx.fillRect(-40, -74, 8, 34);
+
+        ctx.fillStyle = boxer.hairColor;
+        ctx.fillRect(-40, -102, 80, 18);
+        ctx.fillRect(-32, -110, 64, 12);
+        ctx.fillRect(-24, -116, 48, 8);
+        if (boxer.hairStyle === "headband") {
+          ctx.fillStyle = "#eee4c5";
+          ctx.fillRect(-40, -88, 80, 9);
+          ctx.fillRect(32, -84, 23, 7);
+          ctx.fillRect(48, -78, 17, 7);
+          ctx.fillStyle = "#bb574a";
+          ctx.fillRect(52, -78, 12, 4);
+        } else if (boxer.hairStyle === "spikes") {
+          ctx.fillStyle = boxer.hairColor;
+          ctx.fillRect(-34, -111, 14, 12);
+          ctx.fillRect(-18, -118, 14, 12);
+          ctx.fillRect(-2, -122, 14, 12);
+          ctx.fillRect(14, -116, 14, 12);
+        } else if (boxer.hairStyle === "mohawk") {
+          ctx.fillStyle = boxer.hairColor;
+          ctx.fillRect(-10, -122, 20, 20);
+          ctx.fillRect(-6, -132, 12, 12);
+        } else {
+          ctx.fillStyle = boxer.hairColor;
+          ctx.fillRect(-32, -108, 64, 10);
+        }
+        ctx.fillStyle = "#201713";
+        ctx.fillRect(7, -80, 22, 8);
+        ctx.fillStyle = "#fff1d8";
+        ctx.fillRect(10, -78, 14, 10);
+        ctx.fillStyle = "#251714";
+        ctx.fillRect(18, -76, 6, 5);
+        ctx.fillRect(30, -66, 5, 3);
+        ctx.fillRect(27, -63, 8, 3);
+        ctx.fillStyle = boxer.skin.base;
+        ctx.fillRect(26, -68, 11, 8);
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-4, -66, 8, 12);
+        ctx.fillStyle = "#713b35";
+        ctx.fillRect(-12, -50, 24, 6);
+        ctx.fillStyle = "#331a18";
+        ctx.fillRect(34, -58, 5, 4);
+        ctx.fillRect(29, -54, 10, 4);
+        if (boxer.face === "mustache") {
+          ctx.fillStyle = "#39251e";
+          ctx.fillRect(-20, -56, 18, 8);
+          ctx.fillRect(2, -56, 18, 8);
+        } else if (boxer.face === "beard") {
+          ctx.fillStyle = "#39251e";
+          ctx.fillRect(-24, -52, 48, 16);
+          ctx.fillRect(-18, -38, 36, 10);
+        } else if (boxer.face === "scar") {
+          ctx.fillStyle = "#8b3933";
+          ctx.fillRect(18, -98, 6, 8);
+          ctx.fillRect(12, -90, 6, 8);
+          ctx.fillRect(6, -82, 6, 8);
+        }
+        ctx.restore();
+
+        let leftHandX = 48;
+        let rightHandX = -24;
+        let leftHandY = -6;
+        let rightHandY = -28;
+        if (boxer.blocking) {
+          leftHandX = 30; rightHandX = 54;
+          leftHandY = -53; rightHandY = -36;
+        } else if (boxer.punch === "jab") {
+          const punchProgress = Math.max(0, Math.round(Math.sin(animationTime / 70 + boxer.x) * 12));
+          leftHandX = 92 + punchProgress;
+          leftHandY = -24 - punchProgress * .15;
+        } else if (boxer.punch === "hook") {
+          const hookProgress = Math.round(Math.sin(animationTime / 58 + boxer.x) * 8);
+          rightHandX = 82 + hookProgress;
+          rightHandY = -42 - hookProgress * .25;
+        }
+
+        const drawArm = (shoulderX, handX, handY) => {
+          let elbowX = (shoulderX + handX) / 2;
+          let elbowY = handY < -35 ? -48 : -25;
+          if (Math.abs(handX - shoulderX) > 60) elbowY = -31;
+          drawPixelSegment(shoulderX, -27, elbowX, elbowY, 20, boxer.skin.base);
+          drawPixelSegment(elbowX, elbowY, handX, handY, 16, boxer.skin.base);
+          ctx.fillStyle = boxer.skin.shadow;
+          ctx.fillRect(elbowX - 6, elbowY - 5, 12, 10);
+          ctx.fillStyle = "#f0e7b8";
+          ctx.fillRect(elbowX - 7, elbowY + 3, 14, 5);
+        };
+        drawArm(-12, rightHandX, rightHandY);
+        drawArm(22, leftHandX, leftHandY);
+        ctx.fillStyle = boxer.gloves;
+        ctx.fillRect(leftHandX - 16, leftHandY - 16, 32, 32);
+        ctx.fillRect(rightHandX - 16, rightHandY - 16, 32, 32);
+        ctx.fillStyle = "#080912";
+        ctx.fillRect(leftHandX - 18, leftHandY - 18, 36, 5);
+        ctx.fillRect(rightHandX - 18, rightHandY - 18, 36, 5);
+        ctx.fillRect(leftHandX - 18, leftHandY + 11, 36, 5);
+        ctx.fillRect(rightHandX - 18, rightHandY + 11, 36, 5);
+        ctx.fillStyle = "#ff9b82";
+        ctx.fillRect(leftHandX - 12, leftHandY - 12, 12, 8);
+        ctx.fillRect(rightHandX - 12, rightHandY - 12, 12, 8);
+        ctx.fillStyle = "#080912";
+        ctx.fillRect(leftHandX - 2, leftHandY - 14, 4, 28);
+        ctx.fillRect(rightHandX - 2, rightHandY - 14, 4, 28);
+        ctx.restore();
+      }
+
+      function drawStamina(boxer, x) {
+        ctx.fillStyle = "#1b1512";
+        ctx.fillRect(x, 56, 154, 10);
+        ctx.fillStyle = "#63b99a";
+        ctx.fillRect(x, 56, 154 * boxer.stamina / 100, 10);
+        ctx.strokeStyle = "#d7c696";
+        ctx.strokeRect(x, 56, 154, 10);
+      }
+
+      function draw() {
+        ctx.save();
+        if (shake > 0) ctx.translate((Math.random() - .5) * 8, (Math.random() - .5) * 5);
+        drawBackdrop();
+        if (currentMode === "2v2Online" && onlineFighters.length === 4) {
+          const blueTeam = onlineFighters.filter((fighter) => fighter.team === 0);
+          const redTeam = onlineFighters.filter((fighter) => fighter.team === 1);
+          const teamHealth = (team) => team.reduce((sum, fighter) => sum + fighter.health, 0) / team.length;
+          drawHealthBar(42, "TIME AZUL", teamHealth(blueTeam), 0);
+          drawHealthBar(424, "TIME VERMELHO", teamHealth(redTeam), 0);
+          drawStamina(player, 42);
+          drawStamina(cpu, 524);
+        } else {
+          drawHealthBar(42, "KAI", player.health, player.wins);
+          drawHealthBar(424, "RAI", cpu.health, cpu.wins);
+          drawStamina(player, 42);
+          drawStamina(cpu, 524);
+        }
+
+        ctx.fillStyle = "#22130e";
+        ctx.fillRect(318, 69, 84, 40);
+        ctx.strokeStyle = "#cdb887";
+        ctx.strokeRect(318, 69, 84, 40);
+        ctx.fillStyle = "#fff5db";
+        ctx.font = "900 28px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(Math.ceil(roundTime).toString().padStart(2, "0"), 360, 99);
+
+        if (currentMode === "2v2Online" && onlineFighters.length === 4) {
+          onlineFighters.forEach(drawFighter);
+        } else {
+          drawFighter(player);
+          drawFighter(cpu);
+        }
+
+        if (bellFlash > 0) {
+          ctx.fillStyle = `rgba(255, 219, 143, ${bellFlash * .25})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        if (state === "intro") {
+          ctx.fillStyle = "#160d09cc";
+          ctx.fillRect(0, 150, W, 160);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#f1d69a";
+          ctx.font = "900 52px Impact";
+          ctx.fillText(currentMode === "survival" ? `OPONENTE ${round}` : `ROUND ${round}`, W / 2, 225);
+          ctx.fillStyle = "#fff";
+          ctx.font = "900 24px Arial";
+          ctx.fillText("LUTEM!", W / 2, 266);
+        } else if (state === "round") {
+          ctx.fillStyle = "#160d09d9";
+          ctx.fillRect(0, 150, W, 160);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#f1d69a";
+          ctx.font = "900 44px Impact";
+          ctx.fillText(
+            currentMode === "survival" ? "PRÓXIMO OPONENTE" : round < 3 ? "ROUND FINALIZADO" : "FIM DA PARTIDA",
+            W / 2,
+            220
+          );
+          ctx.fillStyle = "#fff";
+          ctx.font = "900 22px Arial";
+          ctx.fillText(
+            currentMode === "survival" ? `VITÓRIAS: ${survivalScore}` :
+              player.wins > cpu.wins ? "KAI VENCE!" : cpu.wins > player.wins ? "RAI VENCE!" : "EMPATE!",
+            W / 2,
+            260
+          );
+        } else if (state === "knock") {
+          ctx.fillStyle = "#160d09bb";
+          ctx.fillRect(0, 150, W, 160);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#efb84d";
+          ctx.font = "900 58px Impact";
+          ctx.fillText("NOCÁUTE!", W / 2, 235);
+        } else if (state === "ended") {
+          ctx.fillStyle = "#160d09dd";
+          ctx.fillRect(0, 115, W, 230);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#efb84d";
+          ctx.font = "900 54px Impact";
+          const winnerText = currentMode === "2v2Online"
+            ? onlineWinner === 0 ? "TIME AZUL VENCE!" : onlineWinner === 1 ? "TIME VERMELHO VENCE!" : "EMPATE!"
+            : currentMode === "survival" ? "FIM DA SOBREVIVÊNCIA" :
+              player.wins > cpu.wins ? "KAI CAMPEÃO!" : cpu.wins > player.wins ? "RAI CAMPEÃO!" : "EMPATE!";
+          ctx.fillText(winnerText, W / 2, 205);
+          ctx.fillStyle = "#fff";
+          ctx.font = "900 22px Arial";
+          ctx.fillText(
+            currentMode === "2v2Online" ? "Toque ou pressione Enter para voltar ao menu" :
+              currentMode === "survival" ? `OPONENTES VENCIDOS: ${survivalScore}` : `${player.wins}  -  ${cpu.wins}`,
+            W / 2,
+            250
+          );
+          ctx.fillText("Toque ou pressione Enter para lutar novamente", W / 2, 295);
+        }
+        ctx.restore();
+      }
+
+      function frame(time) {
+        const dt = Math.min((time - lastTime) / 1000 || 0, .04);
+        lastTime = time;
+        update(dt);
+        draw();
+        output.clearRect(0, 0, W, H);
+        output.drawImage(pixelCanvas, 0, 0, W, H);
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("keydown", (event) => {
+        const key = event.key.toLowerCase();
+        if (["arrowleft", "arrowright", "arrowdown", " ", "j", "k", "x", "z"].includes(key)) event.preventDefault();
+        keys.add(key);
+      });
+      window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+      window.addEventListener("blur", () => keys.clear());
+      canvas.addEventListener("pointerdown", () => {
+        if (state === "ended" && currentMode === "2v2Online") leaveOnline();
+        else if (state === "ended") resetMatch();
+      });
+      document.querySelectorAll("[data-dir]").forEach((button) => {
+        const value = button.dataset.dir;
+        button.addEventListener("pointerdown", (event) => {
+          event.preventEvent?.();
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          held.add(value);
+          button.classList.add("pressed");
+        });
+        const release = () => {
+          held.delete(value);
+          button.classList.remove("pressed");
+        };
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      });
+      document.querySelectorAll("[data-punch]").forEach((button) => {
+        const kind = button.dataset.punch === "left" ? "jab" : "hook";
+        button.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          punch(player, kind);
+          button.classList.add("pressed");
+        });
+        const release = () => button.classList.remove("pressed");
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+      });
+      const skinControls = [kitSelect, faceSelect, toneSelect, hairSelect, hairColorSelect];
+      skinControls.forEach((select) => {
+        select.addEventListener("change", () => {
+          if (!player) return;
+          const kit = kits[kitSelect.value];
+          player.color = kit.shirt;
+          player.shorts = kit.shorts;
+          player.gloves = kit.gloves;
+          player.skin = skinTones[toneSelect.value];
+          player.face = faceSelect.value;
+          player.hairStyle = hairSelect.value;
+          player.hairColor = hairColors[hairColorSelect.value];
+          drawSkinPreview();
+          localStorage.setItem("boxe-skin", JSON.stringify({
+            kit: kitSelect.value,
+            face: faceSelect.value,
+            tone: toneSelect.value,
+            hair: hairSelect.value,
+            hairColor: hairColorSelect.value
+          }));
+        });
+      });
+
+      mapSelect.value = maps[selectedMap] ? selectedMap : "neon";
+      selectedMap = mapSelect.value;
+      mapSelect.addEventListener("change", () => {
+        selectedMap = maps[mapSelect.value] ? mapSelect.value : "neon";
+        localStorage.setItem("boxe-map", selectedMap);
+      });
+
+      document.querySelector("#open-customizer").addEventListener("click", () => {
+        returnToModeMenu = modeMenu.classList.contains("open");
+        if (returnToModeMenu) modeMenu.classList.remove("open");
+        skinMenu.classList.add("open");
+      });
+      document.querySelector("#menu-customize").addEventListener("click", () => {
+        returnToModeMenu = true;
+        modeMenu.classList.remove("open");
+        skinMenu.classList.add("open");
+      });
+      document.querySelector("#close-customizer").addEventListener("click", () => {
+        skinMenu.classList.remove("open");
+        if (returnToModeMenu) modeMenu.classList.add("open");
+        returnToModeMenu = false;
+      });
+      document.querySelector("#reset-skin").addEventListener("click", () => {
+        kitSelect.value = "blue";
+        faceSelect.value = "clean";
+        toneSelect.value = "light";
+        hairSelect.value = "headband";
+        hairColorSelect.value = "dark";
+        kitSelect.dispatchEvent(new Event("change"));
+      });
+      document.querySelectorAll("[data-mode]").forEach((button) => {
+        button.addEventListener("click", () => startMode(button.dataset.mode));
+      });
+      document.querySelector("#online-2v2").addEventListener("click", () => {
+        if (location.hostname.endsWith(".github.io")) {
+          modeNotice.textContent = "2 VS 2 online precisa de um servidor público. Neste link, jogue 1 VS 1 ou sobrevivência.";
+          return;
+        }
+        startOnlineMatch();
+      });
+      document.querySelector("#cancel-online").addEventListener("click", leaveOnline);
+
+      try {
+        const saved = JSON.parse(localStorage.getItem("boxe-skin"));
+        if (saved && kits[saved.kit] && skinTones[saved.tone]) {
+          kitSelect.value = saved.kit;
+          faceSelect.value = saved.face || "clean";
+          toneSelect.value = saved.tone;
+          hairSelect.value = ["headband", "spikes", "short", "mohawk"].includes(saved.hair) ? saved.hair : "headband";
+          hairColorSelect.value = hairColors[saved.hairColor] ? saved.hairColor : "dark";
+          kitSelect.dispatchEvent(new Event("change"));
+        }
+      } catch (_) {}
+      try {
+        const savedMap = localStorage.getItem("boxe-map");
+        if (savedMap && maps[savedMap]) {
+          mapSelect.value = savedMap;
+          selectedMap = savedMap;
+        }
+      } catch (_) {}
+
+      resetMatch();
+      state = "menu";
+      modeMenu.classList.add("open");
+      drawSkinPreview();
+      requestAnimationFrame(frame);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    })();
+  </script>
+</body>
+</html>

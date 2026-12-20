@@ -1,0 +1,19 @@
+{
+  "name": "Campeonato dos Punhos",
+  "short_name": "Boxe",
+  "description": "Jogo de luta em pixel art com escolha de mapas, skins e modos online.",
+  "start_url": "./jogo.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#10172b",
+  "theme_color": "#10172b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
