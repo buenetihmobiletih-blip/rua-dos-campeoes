@@ -1,4 +1,4 @@
-const CACHE = "luta-map-customization-v36";
+const CACHE = "luta-ragdoll-v37";
 const ASSETS = ["./jogo.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

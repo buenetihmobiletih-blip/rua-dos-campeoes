@@ -595,7 +595,12 @@
           health: 100, stamina: 100,
           punch: null, punchTime: 0,
           blocking: false, hitTime: 0,
-          knockTime: 0, wins: 0
+          knockTime: 0, wins: 0,
+          ragdollTime: 0,
+          ragdollShift: 0,
+          ragdollVX: 0,
+          ragdollVY: 0,
+          ragdollRotation: 0
         };
       }
 
@@ -932,7 +937,13 @@
         target.hitTime = blocked ? .12 : .28;
         target.punch = null;
         if (!blocked) shake = .18;
-        if (target.health <= 0) target.knockTime = 2.4;
+        if (target.health <= 0) {
+          target.knockTime = 2.4;
+          target.ragdollTime = 0;
+          target.ragdollVX = target.x >= attacker.x ? 220 : -220;
+          target.ragdollVY = -150;
+          target.ragdollRotation = target.side * .12;
+        }
         attacker.punch = null;
       }
 
@@ -1015,6 +1026,15 @@
         for (const boxer of [player, cpu]) {
           boxer.hitTime = Math.max(0, boxer.hitTime - dt);
           boxer.stamina = Math.min(100, boxer.stamina + 18 * dt);
+          if (boxer.health <= 0) {
+            boxer.ragdollTime += dt;
+            boxer.ragdollVX *= Math.pow(.8, dt);
+            boxer.ragdollVY += 520 * dt;
+            boxer.ragdollShift += boxer.ragdollVX * dt;
+            boxer.ragdollRotation += boxer.ragdollVX * dt * .002;
+            boxer.ragdollShift = Math.max(-70, Math.min(70, boxer.ragdollShift));
+            boxer.ragdollRotation = Math.max(-1.25, Math.min(1.25, boxer.ragdollRotation));
+          }
           if (boxer.punch) {
             boxer.punchTime -= dt;
             if (boxer.punchTime <= 0) boxer.punch = null;
@@ -1166,7 +1186,62 @@
         ctx.restore();
       }
 
+      function drawRagdoll(boxer) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(boxer.x + (boxer.ragdollShift || 0), boxer.y + 30);
+        ctx.scale(boxer.side, 1);
+        ctx.rotate((boxer.ragdollRotation || 0) + boxer.side * .08);
+
+        ctx.fillStyle = "#0007";
+        ctx.fillRect(-78, 22, 156, 12);
+
+        const flop = Math.sin((boxer.ragdollTime || 0) * 7) * 4;
+        drawPixelSegment(-40, -8, -68, 12 + flop, 14, boxer.skin.base);
+        drawPixelSegment(-68, 12 + flop, -86, 22 - flop, 12, boxer.skin.base);
+        drawPixelSegment(34, -4, 64, 14 - flop, 14, boxer.skin.base);
+        drawPixelSegment(64, 14 - flop, 82, 24 + flop, 12, boxer.skin.base);
+        ctx.fillStyle = boxer.gloves;
+        ctx.fillRect(-96, 12 - flop, 24, 24);
+        ctx.fillRect(72, 14 + flop, 24, 24);
+
+        ctx.fillStyle = boxer.shorts;
+        ctx.fillRect(-34, 2, 68, 28);
+        ctx.fillStyle = boxer.skin.base;
+        ctx.fillRect(-56, -18, 112, 38);
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(-56, 8, 112, 12);
+        ctx.fillStyle = boxer.color;
+        ctx.fillRect(-54, -20, 108, 18);
+
+        ctx.fillStyle = boxer.skin.base;
+        ctx.fillRect(50, -42, 54, 54);
+        ctx.fillStyle = boxer.skin.shadow;
+        ctx.fillRect(50, -2, 54, 14);
+        ctx.fillStyle = boxer.hairColor;
+        ctx.fillRect(48, -48, 58, 14);
+        ctx.fillRect(56, -56, 42, 10);
+        ctx.fillStyle = "#201713";
+        ctx.fillRect(82, -28, 14, 7);
+        ctx.fillStyle = "#fff1d8";
+        ctx.fillRect(84, -26, 9, 8);
+
+        ctx.fillStyle = boxer.skin.base;
+        drawPixelSegment(-28, -14, -62, -42 - flop, 18, boxer.skin.base);
+        drawPixelSegment(-62, -42 - flop, -88, -28 + flop, 16, boxer.skin.base);
+        drawPixelSegment(28, -12, 54, -38 + flop, 18, boxer.skin.base);
+        drawPixelSegment(54, -38 + flop, 78, -22 - flop, 16, boxer.skin.base);
+        ctx.fillStyle = boxer.gloves;
+        ctx.fillRect(-102, -38 - flop, 28, 28);
+        ctx.fillRect(70, -36 - flop, 28, 28);
+        ctx.restore();
+      }
+
       function drawFighter(boxer) {
+        if (boxer.health <= 0) {
+          drawRagdoll(boxer);
+          return;
+        }
         ctx.save();
         ctx.imageSmoothingEnabled = false;
         const animationTime = performance.now();

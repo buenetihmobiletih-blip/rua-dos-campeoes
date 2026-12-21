@@ -14,6 +14,9 @@ penteado e cor do cabelo. As escolhas ficam salvas neste dispositivo.
 O modo 2v2 precisa de um servidor Node.js hospedado publicamente; o link do
 GitHub Pages disponibiliza 1v1 e sobrevivência.
 
+Ao perder toda a energia, o lutador recebe a animação ragdoll, caindo ao
+chão com braços e pernas soltas.
+
 ## Publicar no Vercel
 
 1. Instale o CLI: `npm i -g vercel`
