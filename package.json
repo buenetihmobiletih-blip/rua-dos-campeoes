@@ -2,7 +2,7 @@
   "name": "rua-dos-campeoes",
   "version": "1.0.0",
   "private": true,
-  "description": "Jogo de luta web com matchmaking 2v2",
+  "description": "Jogo arcade de corrida para navegador e celular",
   "scripts": {
     "start": "node server.js"
   },

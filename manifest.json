@@ -1,13 +1,13 @@
 {
-  "name": "Campeonato dos Punhos",
-  "short_name": "Boxe",
-  "description": "Jogo de luta em pixel art com escolha de mapas, skins e modos online.",
+  "name": "Turbo de Rua",
+  "short_name": "Turbo",
+  "description": "Jogo arcade de corrida para celular com pistas, moedas e turbo.",
   "start_url": "./jogo.html",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#10172b",
-  "theme_color": "#10172b",
+  "background_color": "#101820",
+  "theme_color": "#101820",
   "icons": [
     {
       "src": "./icon.svg",

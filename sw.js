@@ -1,4 +1,4 @@
-const CACHE = "luta-ragdoll-v37";
+const CACHE = "turbo-de-rua-v1";
 const ASSETS = ["./jogo.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
